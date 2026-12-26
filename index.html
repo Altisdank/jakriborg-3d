@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jakriborg 3D</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#a9c3d6;font:15px/1.4 system-ui,sans-serif;color:#fff}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:#fff;background:#1d2b26e0;border:1px solid #ffffff40;border-radius:4px;padding:10px 14px;cursor:pointer}
+button:hover{background:#2f463d}button[aria-pressed=true]{background:#8e2a22}button:focus-visible{outline:3px solid #ffd77a;outline-offset:2px}
+#help{position:fixed;left:16px;top:16px;margin:0;padding:10px 14px;background:#1d2b26d0;border-radius:4px;max-width:34em;transition:opacity .6s}#help.done{opacity:0;pointer-events:none}
+small{position:fixed;right:16px;top:16px;font-size:12px;text-shadow:0 1px 3px #000}small a{color:inherit}
+#walk{display:none;position:fixed;right:16px;bottom:130px;width:88px;height:88px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}@media(pointer:coarse){#walk{display:block}}
+@media(max-width:900px){#help{top:40px;right:16px}}
+</style></head><body>
+<canvas aria-label="3D view of Jakriborg"></canvas>
+<p id="help">Drag to look. Walk with W A S D, turn with the left and right arrows, Shift to run, F to fly.</p>
+<small>First draft. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
+<button id="walk">Walk</button>
+<nav aria-label="Places"><button data-view="square">Square</button><button data-view="street">Main street</button><button data-view="south">South gate street</button><button data-view="field">From the field</button><button data-view="above">From above</button></nav>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="src/main.js"></script>
+</body></html>

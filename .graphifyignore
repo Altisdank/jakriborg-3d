@@ -1,0 +1,4 @@
+vendor/
+data/
+src/map.js
+.claude/

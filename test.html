@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Jakriborg checks</title><pre>running</pre><iframe src="index.html" width="960" height="600"></iframe>
+<script>
+document.querySelector('iframe').onload = async e => {
+  const out = []; let ok = true; const check = (name, v) => { ok &&= !!v; out.push((v ? 'PASS ' : 'FAIL ') + name); };
+  try {
+    const w = e.target.contentWindow; for (let i = 0; i < 100 && !w.jakriborg; i++) await new Promise(r => setTimeout(r, 100));
+    const { B, cam, go, land, step, frame, keys, renderer, inHouse, VIEWS } = w.jakriborg;
+    renderer.setAnimationLoop(null);
+    check('houses and sheds from the 221 map outlines: ' + B.houses, B.houses >= 215);
+    check('all geometry is finite', [B.wall, B.roof, B.trim].every(g => g.p.every(Number.isFinite) && g.n.every(Number.isFinite)));
+    check('windows: ' + Object.values(B.windows).flat().length, Object.values(B.windows).flat().every(v => v.every(Number.isFinite)));
+    for (const v of Object.keys(VIEWS)) { go(v); check('view starts in the open: ' + v, cam.fly || !inHouse(cam.x, cam.z, 0.35)); }
+    let crossed = 0, moved = 0;
+    for (let a = 0; a < 24; a++) { go('square'); cam.yaw = a * Math.PI / 12; const x = cam.x, z = cam.z; keys.add('KeyW'); for (let i = 0; i < 1500; i++) { step(1 / 30); if (inHouse(cam.x, cam.z, 0.3)) crossed++; } keys.clear(); if (Math.hypot(cam.x - x, cam.z - z) > 3) moved++; }
+    check('walking 24 ways never enters a wall, and moves: ' + moved, crossed === 0 && moved >= 20);
+    const h = B.solid.find(s => s.D > 6); Object.assign(cam, { x: h.x, z: h.z, fly: false }); land(); check('landing on a house ends up in the open', !inHouse(cam.x, cam.z, 0.35));
+    go('square'); keys.add('ArrowLeft'); const yaw = cam.yaw; step(0.1); keys.clear(); check('arrow keys turn the view', cam.yaw > yaw);
+    go('square'); const gl = renderer.getContext(), px = new Uint8Array(4), t = []; for (let i = 0; i < 40; i++) { const s = performance.now(); frame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - s); }
+    out.push('INFO median frame ' + t.sort((a, b) => a - b)[20].toFixed(1) + ' ms, triangles ' + renderer.info.render.triangles + ', draw calls ' + renderer.info.render.calls + ', ' + gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  } catch (err) { ok = false; out.push('FAIL ' + err.stack); }
+  document.querySelector('pre').textContent = out.join('\n') + '\n' + (ok ? 'ALL PASSED' : 'FAILED'); document.title = ok ? 'passed' : 'failed';
+};
+</script>
