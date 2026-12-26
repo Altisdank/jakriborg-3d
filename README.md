@@ -15,9 +15,10 @@ Drag to look, W A S D to walk, left and right arrows to turn, Shift to run, F to
 
 ## Files
 - `build_map.py` turns `data/osm.json` into `src/map.js`.
-- `src/houses.js` builds houses, windows and doors; `src/textures.js` paints the surfaces; `src/main.js` holds light, ground, trees and walking.
+- `src/houses.js` builds houses, windows and doors; `src/textures.js` loads the pictures in `art/textures` and paints the other surfaces; `src/main.js` holds light, ground, trees and walking.
 - `test.html` runs the checks (open it through the same server). `shots.sh` takes one picture per viewpoint.
 
 ## Credits
+Cobbles, plaster, lawn, roof tiles and leaves (`art/textures`) are AI-generated with ChatGPT and edited to tile.
 Map data © OpenStreetMap contributors, ODbL. three.js r187, MIT (`vendor/THREE-LICENSE`).
 Reference only, no picture is included: photographs on Wikimedia Commons by Patrik Nylin, Johan Jönsson (Julle) and Gube1.

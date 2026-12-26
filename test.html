@@ -4,8 +4,9 @@ document.querySelector('iframe').onload = async e => {
   const out = []; let ok = true; const check = (name, v) => { ok &&= !!v; out.push((v ? 'PASS ' : 'FAIL ') + name); };
   try {
     const w = e.target.contentWindow; for (let i = 0; i < 100 && !w.jakriborg; i++) await new Promise(r => setTimeout(r, 100));
-    const { B, cam, go, land, step, frame, keys, renderer, inHouse, VIEWS } = w.jakriborg;
+    const { T, B, cam, go, land, step, frame, keys, renderer, inHouse, VIEWS } = w.jakriborg;
     renderer.setAnimationLoop(null);
+    for (const k of ['cobble', 'plaster', 'grass', 'tile', 'leaf']) { for (let i = 0; i < 100 && !T[k].image?.complete; i++) await new Promise(r => setTimeout(r, 100)); check('picture loaded: ' + k, T[k].image?.naturalWidth === 1024); }
     check('houses and sheds from the 221 map outlines: ' + B.houses, B.houses >= 215);
     check('all geometry is finite', [B.wall, B.roof, B.trim].every(g => g.p.every(Number.isFinite) && g.n.every(Number.isFinite)));
     check('windows: ' + Object.values(B.windows).flat().length, Object.values(B.windows).flat().every(v => v.every(Number.isFinite)));

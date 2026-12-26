@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import map from './map.js';
-import { makeTextures, leafTexture, rng } from './textures.js';
+import { makeTextures, TINT, rng } from './textures.js';
 import { Builder, Geo, openingMaterials } from './houses.js';
 
 const canvas = document.querySelector('canvas'), $ = s => document.querySelector(s);
@@ -62,7 +62,7 @@ function streetAt(b) { // direction of the main street if it passes within 26 m 
 for (const b of map.buildings) B.footprint(b, SPECIAL[b.id], SPECIAL[b.id]?.facesSouth ? null : streetAt(b));
 for (const [geo, mat] of [
   [B.wall, std({ map: T.plaster, bumpMap: T.plasterB, bumpScale: 1.2, vertexColors: true })],
-  [B.roof, std({ map: T.tile, bumpMap: T.tileB, bumpScale: 5, vertexColors: true, roughness: 0.78 })],
+  [B.roof, std({ map: T.tile, color: TINT.tile, bumpMap: T.tileB, bumpScale: 5, vertexColors: true, roughness: 0.78 })],
   [B.trim, std({ vertexColors: true })]]) scene.add(geo.mesh(mat));
 const openings = openingMaterials(), plane = new THREE.PlaneGeometry(1, 1), M = new THREE.Matrix4();
 for (const [kind, list] of Object.entries(B.windows)) {
@@ -90,7 +90,7 @@ const WIDTH = { living_street: 11, footway: 3, cycleway: 3, service: 5, tertiary
 for (const r of map.roads) { const cobbled = ['living_street', 'footway'].includes(r.kind); (cobbled ? stone : road).line(r.p, WIDTH[r.kind] ?? 3, cobbled ? 0.09 : 0.05); }
 for (const s of B.solid) if (s.D > 4) { const g = 3.4, ax = -s.rz, az = s.rx; stone.poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [s.x + ax * i * (s.W + g) + s.rx * j * (s.D + g), s.z + az * i * (s.W + g) + s.rz * j * (s.D + g)]), 0.09); }
 for (const a of map.areas) if (a.kind === 'square') stone.poly(a.p, 0.09);
-scene.add(field.mesh(std({ map: T.wheat, color: 0xe4dcc8, roughness: 1 }), false), lawn.mesh(std({ map: T.grass, roughness: 1 }), false), road.mesh(std({ map: T.asphalt }), false), stone.mesh(std({ map: T.cobble, bumpMap: T.cobbleB, bumpScale: 4, roughness: 0.85 }), false));
+scene.add(field.mesh(std({ map: T.wheat, color: 0xe4dcc8, roughness: 1 }), false), lawn.mesh(std({ map: T.grass, roughness: 1 }), false), road.mesh(std({ map: T.asphalt }), false), stone.mesh(std({ map: T.cobble, bumpMap: T.cobble, bumpScale: 4, roughness: 0.85 }), false));
 
 // Town wall, railway, street furniture, trees
 const prop = new Geo(), col = h => new THREE.Color(h);
@@ -112,7 +112,7 @@ const inHouse = (x, z, g) => B.solid.some(s => { const dx = x - s.x, dz = z - s.
 const onPath = (x, z) => map.roads.some(r => r.p.some((b, i) => { if (!i) return false; const a = r.p[i - 1], vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1))); return Math.hypot(a[0] + vx * t - x, a[1] + vz * t - z) < (r.kind === 'living_street' ? 8 : 3.5); }));
 const R = rng(11), trees = [];
 for (let i = 0; i < 4000 && trees.length < 70; i++) { const x = -165 + R() * 270, z = -110 + R() * 215; if (x + z < 85 && !(x > -5 && z < -70 + x * 0.5) && z < 105 + x * -0.15 && !inHouse(x, z, 3.2) && !onPath(x, z) && Math.hypot(x, z) > 32 && !trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 8)) trees.push([x, z, 0.75 + R() * 0.5]); }
-const leaf = new THREE.MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }), per = 130;
+const leaf = new THREE.MeshStandardMaterial({ map: T.leaf, color: TINT.leaf, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }), per = 130;
 const leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.25), leaf, trees.length * per), trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.08, 0.17, 1, 7), std({ color: 0x5a4a3a }), trees.length * 5);
 const Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
 trees.forEach(([x, z, s], i) => {
@@ -165,4 +165,4 @@ go(Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : 'squa
 const timer = new THREE.Timer(); timer.connect(document);
 renderer.setAnimationLoop(() => { timer.update(); step(Math.min(Math.max(timer.getDelta(), 0), 0.1)); frame(); });
 document.body.classList.add('ready');
-window.jakriborg = { B, cam, go, land, step, frame, keys, renderer, scene, trees, inHouse, VIEWS }; // used by test.html
+window.jakriborg = { T, B, cam, go, land, step, frame, keys, renderer, scene, trees, inHouse, VIEWS }; // used by test.html
